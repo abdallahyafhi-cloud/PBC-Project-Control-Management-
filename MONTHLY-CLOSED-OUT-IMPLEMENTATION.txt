@@ -1,0 +1,18 @@
+PBC Monthly Closed Out - FY2027
+
+Added a dedicated Monthly Closed Out workspace using the existing project_records table and module='other' to avoid changing the production database schema or existing import workflow.
+
+Features:
+- Imports the Budget 2027 sheet from Forecast_Budget_2027.xlsx into 12 month forecast records.
+- Stores PM and CM revenue and cost forecasts separately.
+- Records actual cash movements as separate records, including unit, category, vendor/subcontractor, payment date, amount and notes.
+- Keeps actual disbursements separate from existing client payment certificate fields.
+- Displays forecast, actual and variance by month, plus PM/CM GM and GM percentage.
+- Exports a workbook with the monthly summary and actual disbursement register.
+- Project Manager alone can close/reopen a month; closed months reject new actual cash entries until reopened.
+- Forecast re-import updates forecast records only and preserves month close state and separate actual payment records.
+
+Important:
+- This ZIP contains source changes only. It has not been deployed to Vercel or connected to the live Supabase project from this environment.
+- `npm install` timed out in this environment, so a complete production build could not be verified here. The global TypeScript check reached dependency-resolution errors because React, Vite and other packages were not installed; no remaining TSX syntax errors were reported after correction.
+- Test first in a Vercel preview deployment. Confirm that the signed-in Project Manager role matches the exact role string `Project Manager`.
