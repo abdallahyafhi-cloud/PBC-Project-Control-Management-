@@ -38,7 +38,7 @@ if (!['administrator', 'admin', 'project manager'].includes(role)) {
   return json({ error: 'Access denied. Role: ' + role }, 403);
 }
 
-const admin=createClient(url,service);
+
   const body=await req.json(); const agent=String(body.agent||''); const action=String(body.action||'send');
   if(!agents[agent]) return json({error:'Unknown agent workspace.'},400);
   if(action==='history') {
