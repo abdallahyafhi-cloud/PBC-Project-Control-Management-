@@ -15,25 +15,27 @@ Deno.serve(async (req) => {
   const auth=req.headers.get('Authorization')||''; const token=auth.replace(/^Bearer\s+/i,''); if(!token) return json({error:'Sign-in required.'},401);
   const userClient=createClient(url,anon,{global:{headers:{Authorization:`Bearer ${token}`}}});
   const {data:{user},error:userErr}=await userClient.auth.getUser(); if(userErr||!user) return json({error:'Invalid or expired session.'},401);
-  const {data:profile,error:profileErr}=await userClient
+ const admin = createClient(url, service);
+
+const { data: profile, error: profileErr } = await admin
   .from('user_profiles')
   .select('role')
-  .eq('user_id',user.id)
+  .eq('user_id', user.id)
   .maybeSingle();
 
-if(profileErr) {
-  console.error('PBC profile lookup failed:',profileErr.message);
-  return json({error:'Could not verify your PBC role: '+profileErr.message},500);
+if (profileErr) {
+  console.error('Profile lookup error:', profileErr.message);
+  return json({ error: 'Profile lookup failed: ' + profileErr.message }, 500);
 }
 
-if(!profile) {
-  return json({error:'No user profile was found for this account.'},403);
+if (!profile) {
+  return json({ error: 'User profile not found.' }, 403);
 }
 
-const role=String(profile.role||'').trim().toLowerCase();
+const role = String(profile.role || '').trim().toLowerCase();
 
-if(!['project manager','administrator','admin'].includes(role)) {
-  return json({error:Virtual Team access denied. Detected role: ${profile.role}},403);
+if (!['administrator', 'admin', 'project manager'].includes(role)) {
+  return json({ error: 'Access denied. Role: ' + role }, 403);
 }
 
 const admin=createClient(url,service);
